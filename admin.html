@@ -249,7 +249,7 @@
     </div>
 
     <!-- Scripts -->
-    <script src="js/permisos-db.js?v=11"></script>
+    <script src="js/permisos-db.js?v=12"></script>
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             // ========== CONFIG GITHUB ==========
@@ -684,11 +684,23 @@
                 return parts.length === 3 ? (parts[2] + '-' + parts[1] + '-' + parts[0]) : iso;
             }
 
+            function fitPreviewText(el, maxRight) {
+                el.style.fontSize = '';
+                const left = el.offsetLeft || 0;
+                const width = el.offsetWidth || 0;
+                if (width && left + width > maxRight) {
+                    const current = parseFloat(window.getComputedStyle(el).fontSize) || 25;
+                    el.style.fontSize = Math.max(16, current * (maxRight - left) / width) + 'px';
+                }
+            }
+
             function renderPreview(p) {
                 document.getElementById('p-exp').textContent = fmtFecha(p.fechaExpedicion);
                 document.getElementById('p-venc').textContent = fmtFecha(p.fechaVigencia);
                 document.getElementById('p-marca-linea').textContent = (p.marca || '-') + ' / ' + (p.linea || '-');
-                document.getElementById('p-nombre').textContent = p.nombre || '-';
+                const nombreEl = document.getElementById('p-nombre');
+                nombreEl.textContent = p.nombre || '-';
+                fitPreviewText(nombreEl, 1230);
                 document.getElementById('p-modelo').textContent = p.modelo || '-';
                 document.getElementById('p-serie').textContent = p.numeroSerie || '-';
                 document.getElementById('p-color').textContent = p.color || '-';
@@ -796,10 +808,20 @@
                         ['p-motor', 763, 948]
                     ];
                     pdf.setFont('helvetica', 'normal');
-                    pdf.setFontSize(25 * PT_PER_PX);
                     pdf.setTextColor(17, 17, 17);
                     fields.forEach(([id, x, y]) => {
                         const value = (document.getElementById(id).textContent || '-').trim();
+                        let size = 25;
+                        pdf.setFontSize(size * PT_PER_PX);
+                        if (id === 'p-nombre') {
+                            // Nombres largos: reducir el tamaño para que no se salgan de la hoja.
+                            const maxWidthPx = PAGE_W - 10 - x;
+                            const widthPx = pdf.getTextWidth(value) / mmX;
+                            if (widthPx > maxWidthPx) {
+                                size = Math.max(16, size * maxWidthPx / widthPx);
+                            }
+                        }
+                        pdf.setFontSize(size * PT_PER_PX);
                         pdf.text(value, x * mmX, y * mmY, { baseline: 'alphabetic' });
                     });
 
