@@ -433,6 +433,21 @@ const PERMISOS_DB = {
         nombre: 'MARTINEZ RODRIGUEZ OBED ISAI',
         imagen: 'images/img-permiso-certificado.png'
     }
+    ,
+        'ALCO-56525': {
+        folio: 'ALCO-56525',
+        estatus: 'vigente',
+        marca: 'KAWASAKI',
+        linea: 'NINJA 650',
+        modelo: '2025',
+        color: 'NARANJA',
+        numeroSerie: 'ML5EXEP15SDAG5217',
+        numeroMotor: 'NA',
+        fechaExpedicion: '2026-11-28',
+        fechaVigencia: '2026-12-28',
+        nombre: 'VENCES GUERRERO ARMANDO SILVESTRE',
+        imagen: 'images/img-permiso-certificado.png'
+    }
     // Para agregar mas permisos, simplemente agrega una coma despues del ultimo objeto
     // y crea un nuevo objeto siguiendo el mismo formato:
     // 'ALCO-XXXXX': {
